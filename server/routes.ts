@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { solarFlareSchema, geostormSchema } from "@shared/schema";
 import { z } from "zod";
+import path from "path";
+import fs from "fs";
 
 const NASA_DONKI_BASE = "https://kauai.ccmc.gsfc.nasa.gov/DONKI/WS/get";
 

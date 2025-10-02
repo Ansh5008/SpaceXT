@@ -8,7 +8,7 @@ export const solarFlareSchema = z.object({
   beginTime: z.string(),
   peakTime: z.string(),
   endTime: z.string().optional(),
-  linkedEvents: z.array(z.any()).optional(),
+  linkedEvents: z.array(z.any()).nullable().optional(),
 });
 
 export const geostormSchema = z.object({
@@ -19,7 +19,7 @@ export const geostormSchema = z.object({
     kpIndex: z.number(),
     source: z.string(),
   })),
-  linkedEvents: z.array(z.any()).optional(),
+  linkedEvents: z.array(z.any()).nullable().optional(),
 });
 
 export type SolarFlare = z.infer<typeof solarFlareSchema>;
