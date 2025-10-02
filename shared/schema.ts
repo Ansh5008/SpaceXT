@@ -1,18 +1,34 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const solarFlareSchema = z.object({
+  flrID: z.string(),
+  classType: z.string(),
+  sourceLocation: z.string().optional(),
+  activeRegionNum: z.number().optional(),
+  beginTime: z.string(),
+  peakTime: z.string(),
+  endTime: z.string().optional(),
+  linkedEvents: z.array(z.any()).optional(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const geostormSchema = z.object({
+  gstID: z.string(),
+  startTime: z.string(),
+  allKpIndex: z.array(z.object({
+    observedTime: z.string(),
+    kpIndex: z.number(),
+    source: z.string(),
+  })),
+  linkedEvents: z.array(z.any()).optional(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type SolarFlare = z.infer<typeof solarFlareSchema>;
+export type Geostorm = z.infer<typeof geostormSchema>;
+
+export const notificationPrefsSchema = z.object({
+  enabled: z.boolean(),
+  xClassOnly: z.boolean(),
+  geostormAlerts: z.boolean(),
+});
+
+export type NotificationPrefs = z.infer<typeof notificationPrefsSchema>;
