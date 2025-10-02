@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import StatsBar from "@/components/StatsBar";
@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { queryClient } from "@/lib/queryClient";
 import type { SolarFlare, Geostorm } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+import { requestNotificationPermission, notifyXClassFlare, checkXClassFlare } from "@/lib/notifications";
 
 const educationalContent = [
   {
@@ -63,23 +64,47 @@ export default function Dashboard() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [showAlert, setShowAlert] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [notifiedFlares, setNotifiedFlares] = useState<Set<string>>(new Set());
   const { toast } = useToast();
 
   const { data: flares = [], isLoading: flaresLoading, error: flaresError } = useQuery<SolarFlare[]>({
     queryKey: ['/api/solar-flares'],
+    refetchInterval: 6 * 60 * 60 * 1000,
+    refetchIntervalInBackground: true,
   });
 
   const { data: geostorms = [], isLoading: geostormsLoading, error: geostormsError } = useQuery<Geostorm[]>({
     queryKey: ['/api/geostorms'],
+    refetchInterval: 6 * 60 * 60 * 1000,
+    refetchIntervalInBackground: true,
   });
 
   const { data: stats, error: statsError } = useQuery<Stats>({
     queryKey: ['/api/stats'],
+    refetchInterval: 6 * 60 * 60 * 1000,
+    refetchIntervalInBackground: true,
   });
 
   const { data: auroraData, error: auroraError } = useQuery<AuroraForecastData>({
     queryKey: ['/api/aurora-forecast'],
+    refetchInterval: 6 * 60 * 60 * 1000,
+    refetchIntervalInBackground: true,
   });
+
+  useEffect(() => {
+    requestNotificationPermission();
+  }, []);
+
+  useEffect(() => {
+    if (flares && flares.length > 0) {
+      flares.forEach((flare) => {
+        if (checkXClassFlare(flare.classType) && !notifiedFlares.has(flare.flrID)) {
+          notifyXClassFlare(flare.classType, flare.peakTime);
+          setNotifiedFlares(prev => new Set(Array.from(prev).concat([flare.flrID])));
+        }
+      });
+    }
+  }, [flares, notifiedFlares]);
 
   const filteredFlares = activeFilter === "all" 
     ? flares 
